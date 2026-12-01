@@ -1,0 +1,19 @@
+<div class="grid">
+{% for p in posts %}
+  <article class="card">
+    {% if p.has_image %}<a href="{{ p.url }}"><img src="{{ p.image }}" alt="{{ p.image_alt }}" loading="lazy"></a>{% endif %}
+    <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+    <p class="meta">{{ p.date_text }}</p>
+    <p>{{ p.excerpt }}</p>
+  </article>
+{% else %}
+  <p>Nothing here yet.</p>
+{% endfor %}
+</div>
+{% if pager.show %}
+<nav class="pager">
+  {% if pager.has_prev %}<a href="{{ pager.prev }}">&larr;</a>{% endif %}
+  <span>{{ pager.page }} / {{ pager.pages }}</span>
+  {% if pager.has_next %}<a href="{{ pager.next }}">&rarr;</a>{% endif %}
+</nav>
+{% endif %}

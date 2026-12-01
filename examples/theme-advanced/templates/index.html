@@ -1,0 +1,4 @@
+<!doctype html><html lang="{{ site.lang }}" dir="{{ site.dir }}"><head><meta charset="utf-8"><title>{{ page_title }}</title>{{ head }}</head>
+<body><nav>{{ menu_html.primary }}</nav><h1>{{ greeting }}</h1>
+<ul>{% for p in latest %}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{% endfor %}</ul>
+{% if post %}{{ post.html }}{% endif %}</body></html>

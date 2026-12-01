@@ -1,0 +1,28 @@
+{
+  "name": "basata-cms",
+  "version": "2.4.0",
+  "description": "Basata (بساطة): a small WordPress-style CMS in pure JavaScript. Node.js backend with zero npm dependencies, SQLite or PostgreSQL, a web install wizard, and a React admin panel without a build step.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "docs": "node scripts/gen-docs.js",
+    "migrate": "node scripts/migrate-db.js",
+    "e2e": "node tests/e2e/browser.mjs",
+    "installer": "node scripts/make-installer.js"
+  },
+  "license": "MIT",
+  "keywords": [
+    "cms",
+    "nodejs",
+    "zero-dependencies",
+    "sqlite",
+    "postgresql",
+    "arabic",
+    "rtl"
+  ]
+}

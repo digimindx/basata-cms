@@ -1,0 +1,1 @@
+{ "name": "Advanced demo", "description": "Template theme with a server-side theme.js (needs Advanced mode).", "version": "1.0.0", "menus": { "primary": "Main menu" }, "templates": [], "fields": [], "settings": [] }

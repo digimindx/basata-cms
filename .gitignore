@@ -1,0 +1,13 @@
+# Runtime data: database, uploads, secrets, config. Never commit these.
+data/
+node_modules/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+config.json
+secret.key
+.env
+.env.*
+basata-installer.mjs
+*.log
+.DS_Store

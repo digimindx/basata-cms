@@ -1,0 +1,39 @@
+{
+  "name": "Landing (صفحة هبوط)",
+  "description": "Template theme: landing page with hero, three columns, circles and a products grid. Plain CSS, no framework.",
+  "version": "1.0.0",
+  "menus": { "primary": "Main menu", "footer": "Footer menu" },
+  "templates": [
+    { "id": "landing", "label": "Landing page (hero + columns + circles)", "for": "page" },
+    { "id": "products", "label": "Products grid", "for": "page" }
+  ],
+  "fields": [
+    { "key": "hero_title", "label": "Hero title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "hero_text", "label": "Hero text", "type": "textarea", "for": "page", "templates": ["landing"] },
+    { "key": "hero_image", "label": "Hero background image", "type": "image", "for": "page", "templates": ["landing"] },
+    { "key": "hero_button_text", "label": "Hero button text", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "hero_button_url", "label": "Hero button link", "type": "url", "for": "page", "templates": ["landing"] },
+    { "key": "col1_title", "label": "Column 1 title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "col1_text", "label": "Column 1 text", "type": "textarea", "for": "page", "templates": ["landing"] },
+    { "key": "col2_title", "label": "Column 2 title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "col2_text", "label": "Column 2 text", "type": "textarea", "for": "page", "templates": ["landing"] },
+    { "key": "col3_title", "label": "Column 3 title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "col3_text", "label": "Column 3 text", "type": "textarea", "for": "page", "templates": ["landing"] },
+    { "key": "wide_image", "label": "Full-width image", "type": "image", "for": "page", "templates": ["landing"] },
+    { "key": "circle1_image", "label": "Circle 1 image", "type": "image", "for": "page", "templates": ["landing"] },
+    { "key": "circle1_title", "label": "Circle 1 title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "circle2_image", "label": "Circle 2 image", "type": "image", "for": "page", "templates": ["landing"] },
+    { "key": "circle2_title", "label": "Circle 2 title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "circle3_image", "label": "Circle 3 image", "type": "image", "for": "page", "templates": ["landing"] },
+    { "key": "circle3_title", "label": "Circle 3 title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "circle4_image", "label": "Circle 4 image", "type": "image", "for": "page", "templates": ["landing"] },
+    { "key": "circle4_title", "label": "Circle 4 title", "type": "text", "for": "page", "templates": ["landing"] },
+    { "key": "price", "label": "Price", "type": "text", "for": "post" },
+    { "key": "buy_url", "label": "Buy link", "type": "url", "for": "post" }
+  ],
+  "settings": [
+    { "key": "accent", "label": "Accent color / اللون الرئيسي", "type": "color", "default": "#0b7a5b", "css": "--accent" },
+    { "key": "dark", "label": "Dark color / اللون الداكن", "type": "color", "default": "#12222b", "css": "--dark" },
+    { "key": "font", "label": "Font / الخط", "type": "select", "options": ["system-ui, sans-serif", "Georgia, serif", "Tahoma, sans-serif"], "default": "system-ui, sans-serif", "css": "--font" }
+  ]
+}

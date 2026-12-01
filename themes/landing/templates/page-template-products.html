@@ -1,0 +1,19 @@
+{% include "partials/header.html" %}
+<main class="wrap">
+  <h1>{{ page.title }}</h1>
+  {{ page.html }}
+  {% query posts limit=12 as items %}
+  <div class="grid products">
+  {% for p in items %}
+    <article class="card">
+      {% if p.has_image %}<a href="{{ p.url }}"><img src="{{ p.image }}" alt="{{ p.image_alt }}" loading="lazy"></a>{% endif %}
+      <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+      {% if p.field.price %}<p class="price">{{ p.field.price }}</p>{% endif %}
+      {% if p.field.buy_url %}<a class="btn" href="{{ p.field.buy_url }}">Buy</a>{% endif %}
+    </article>
+  {% else %}
+    <p>No products yet.</p>
+  {% endfor %}
+  </div>
+</main>
+{% include "partials/footer.html" %}

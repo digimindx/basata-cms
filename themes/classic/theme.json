@@ -1,0 +1,11 @@
+{
+  "name": "Classic (كلاسيك)",
+  "description": "Clean, readable theme with right-to-left support. Light colors.",
+  "version": "1.0.0",
+  "settings": [
+    { "key": "accent", "label": "Accent color / اللون الرئيسي", "type": "color", "default": "#1a7f64", "css": "--accent" },
+    { "key": "background", "label": "Background / الخلفية", "type": "color", "default": "#fafaf7", "css": "--bg" },
+    { "key": "text", "label": "Text color / لون النص", "type": "color", "default": "#222222", "css": "--text" },
+    { "key": "font", "label": "Font / الخط", "type": "select", "options": ["system-ui, sans-serif", "Georgia, serif", "Tahoma, sans-serif"], "default": "system-ui, sans-serif", "css": "--font" }
+  ]
+}

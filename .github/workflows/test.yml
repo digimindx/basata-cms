@@ -1,0 +1,19 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: basata, POSTGRES_PASSWORD: secretpw, POSTGRES_DB: cms }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U basata" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+        env:
+          BASATA_TEST_PG_URL: postgres://basata:secretpw@localhost:5432/cms?sslmode=disable

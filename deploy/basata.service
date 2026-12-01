@@ -1,0 +1,27 @@
+# systemd unit. Copy to /etc/systemd/system/basata.service, edit User, WorkingDirectory and the paths, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now basata
+#   journalctl -u basata -f      (logs; the first install token is printed here)
+[Unit]
+Description=Basata CMS
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=basata
+WorkingDirectory=/opt/basata
+ExecStart=/usr/bin/node server/index.js
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=TRUST_PROXY=1
+Environment=BASATA_SITE_URL=https://example.com
+Restart=always
+RestartSec=3
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/basata/data
+
+[Install]
+WantedBy=multi-user.target

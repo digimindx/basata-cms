@@ -1,0 +1,11 @@
+{
+  "name": "Midnight (داكن)",
+  "description": "Dark child theme of Classic. It only adds a stylesheet and new color defaults, which shows how child themes work.",
+  "version": "1.0.0",
+  "parent": "classic",
+  "settings": [
+    { "key": "accent", "label": "Accent color / اللون الرئيسي", "type": "color", "default": "#4cc2a0", "css": "--accent" },
+    { "key": "background", "label": "Background / الخلفية", "type": "color", "default": "#10151c", "css": "--bg" },
+    { "key": "text", "label": "Text color / لون النص", "type": "color", "default": "#e6e9ee", "css": "--text" }
+  ]
+}

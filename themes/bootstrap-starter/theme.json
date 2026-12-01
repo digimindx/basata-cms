@@ -1,0 +1,9 @@
+{
+  "name": "Bootstrap Starter",
+  "description": "Sample template theme built with Bootstrap 5 (static files in assets/). Shows how to use any CSS framework.",
+  "version": "1.0.0",
+  "menus": { "primary": "Main menu" },
+  "templates": [],
+  "fields": [],
+  "settings": []
+}

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="{{ site.lang }}" dir="{{ site.dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page_title }}</title>
+{{ head }}
+<link rel="stylesheet" href="{% asset "css/site.css" %}">
+</head>
+<body>
+<header class="b-site-header"><div class="b-wrap"><a class="b-brand" href="/">style-01</a>{% for item in menu.primary %}<a href="{{ item.url }}"{% if item.current %} class="current" aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</div></header>

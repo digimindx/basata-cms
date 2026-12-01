@@ -1,0 +1,7 @@
+{% include "partials/header.html" %}
+<main class="wrap">
+  <form action="/search" class="search"><input name="q" value="{{ query }}" aria-label="Search"><button>Search</button></form>
+  <h1>{{ heading }}</h1>
+  {% include "partials/post-grid.html" %}
+</main>
+{% include "partials/footer.html" %}

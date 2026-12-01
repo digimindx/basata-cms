@@ -1,0 +1,8 @@
+{% include "partials/header.html" %}
+<main class="container py-4"><article class="mx-auto" style="max-width:760px">
+  <h1>{{ post.title }}</h1><p class="text-muted">{{ post.date_text }}</p>
+  {% if post.has_image %}<img class="img-fluid rounded mb-3" src="{{ post.image }}" alt="{{ post.image_alt }}">{% endif %}
+  {% if post.locked %}{{ lock_form }}{% else %}{{ post.html }}{% endif %}
+  {{ comments_block }}
+</article></main>
+{% include "partials/footer.html" %}

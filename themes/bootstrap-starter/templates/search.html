@@ -1,0 +1,7 @@
+{% include "partials/header.html" %}
+<main class="container py-4">
+  <h1 class="mb-4">{% if heading %}{{ heading }}{% else %}{{ site.title }}{% endif %}</h1>
+  <form class="mb-3" action="/search"><input class="form-control" name="q" value="{{ query }}"></form>
+  {% include "partials/cards.html" %}
+</main>
+{% include "partials/footer.html" %}

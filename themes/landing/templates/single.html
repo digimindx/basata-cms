@@ -1,0 +1,13 @@
+{% include "partials/header.html" %}
+<main class="wrap narrow">
+  <article>
+    <h1>{{ post.title }}</h1>
+    <p class="meta">{{ post.date_text }}{% if post.author %} - {{ post.author }}{% endif %}</p>
+    {% if post.has_image %}<img class="cover" src="{{ post.image }}" alt="{{ post.image_alt }}">{% endif %}
+    {% if post.locked %}{{ lock_form }}{% else %}{{ post.html }}{% endif %}
+    {% if post.field.price %}<p class="price">{{ post.field.price }}</p>{% endif %}
+    {% if post.field.buy_url %}<p><a class="btn" href="{{ post.field.buy_url }}">Buy</a></p>{% endif %}
+  </article>
+  {{ comments_block }}
+</main>
+{% include "partials/footer.html" %}

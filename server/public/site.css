@@ -1,0 +1,25 @@
+/* Layout for the forms and lists the CMS draws itself (comments, comment form, password form, contact form).
+   Themes do not need to style these; they only inherit colors and fonts. */
+.cms-form{max-width:38rem;margin:1.5rem 0}
+.cms-field{margin:0 0 1rem}
+.cms-field label{display:block;margin:0 0 .35rem;font-weight:600}
+.cms-input{display:block;width:100%;box-sizing:border-box;padding:.6rem .7rem;font:inherit;line-height:1.4;color:inherit;background:transparent;border:1px solid rgba(127,127,127,.5);border-radius:.4rem}
+.cms-input:focus{outline:2px solid currentColor;outline-offset:1px}
+textarea.cms-input{min-height:7rem;resize:vertical}
+.cms-actions{margin-top:.75rem}
+.cms-button{font:inherit;cursor:pointer;padding:.6rem 1.3rem;border:1px solid currentColor;border-radius:.4rem;background:transparent;color:inherit}
+.cms-button:hover{opacity:.85}
+.cms-hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cms-comments{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid rgba(127,127,127,.3)}
+.cms-comments-title{margin:0 0 1rem}
+.cms-comment-list{list-style:none;margin:0;padding:0}
+.cms-comment{padding:.9rem 0;border-bottom:1px solid rgba(127,127,127,.25)}
+.cms-comment:last-child{border-bottom:0}
+.cms-comment-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline}
+.cms-comment-date{opacity:.7;font-size:.9em}
+.cms-comment-text{margin:.4rem 0 0}
+.cms-notice{margin:0 0 1rem;padding:.6rem .8rem;border-radius:.4rem;background:rgba(127,127,127,.12)}
+.cms-lock{padding:1rem 1.1rem;border:1px solid rgba(127,127,127,.4);border-radius:.5rem}
+.cms-lock-text{margin:0 0 1rem}
+.cms-contact{margin:1.5rem 0}
+@media (max-width:30rem){.cms-form{max-width:none}.cms-button{width:100%}}

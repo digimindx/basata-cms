@@ -1,0 +1,10 @@
+{
+  "name": "Ocean (محيط)",
+  "description": "Tutorial child theme of Classic: new colors, a new 404 page and an extra stylesheet.",
+  "version": "1.0.0",
+  "parent": "classic",
+  "settings": [
+    { "key": "accent", "label": "Accent color / اللون الرئيسي", "type": "color", "default": "#0b6fa4", "css": "--accent" },
+    { "key": "background", "label": "Background / الخلفية", "type": "color", "default": "#f2f8fb", "css": "--bg" }
+  ]
+}

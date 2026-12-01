@@ -1,0 +1,47 @@
+{
+  "name": "style-01",
+  "description": "Theme built with the Basata page builder.",
+  "version": "1.0.0",
+  "builder": true,
+  "menus": {
+    "primary": "Main menu",
+    "footer": "Footer menu"
+  },
+  "templates": [],
+  "fields": [],
+  "settings": [
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#0b3079",
+      "css": "--accent"
+    },
+    {
+      "key": "dark",
+      "label": "Dark color",
+      "type": "color",
+      "default": "#12222b",
+      "css": "--dark"
+    },
+    {
+      "key": "text",
+      "label": "Text color",
+      "type": "color",
+      "default": "#222222",
+      "css": "--text"
+    },
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "select",
+      "options": [
+        "system-ui, sans-serif",
+        "Georgia, serif",
+        "Tahoma, sans-serif"
+      ],
+      "default": "system-ui, sans-serif",
+      "css": "--font"
+    }
+  ]
+}

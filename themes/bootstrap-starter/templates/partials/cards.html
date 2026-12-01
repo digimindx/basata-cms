@@ -1,0 +1,14 @@
+<div class="row g-4">
+{% for p in posts %}
+  <div class="col-12 col-md-6 col-lg-4"><div class="card h-100">
+    {% if p.has_image %}<img class="card-img-top" src="{{ p.image }}" alt="{{ p.image_alt }}" loading="lazy">{% endif %}
+    <div class="card-body"><h2 class="h5 card-title"><a class="stretched-link text-decoration-none" href="{{ p.url }}">{{ p.title }}</a></h2><p class="card-text">{{ p.excerpt }}</p></div>
+    <div class="card-footer text-muted small">{{ p.date_text }}</div>
+  </div></div>
+{% else %}<p>Nothing here yet.</p>{% endfor %}
+</div>
+{% if pager.show %}<nav class="mt-4"><ul class="pagination justify-content-center">
+  {% if pager.has_prev %}<li class="page-item"><a class="page-link" href="{{ pager.prev }}">&laquo;</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">{{ pager.page }} / {{ pager.pages }}</span></li>
+  {% if pager.has_next %}<li class="page-item"><a class="page-link" href="{{ pager.next }}">&raquo;</a></li>{% endif %}
+</ul></nav>{% endif %}

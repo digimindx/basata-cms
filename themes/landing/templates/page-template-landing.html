@@ -1,0 +1,23 @@
+{% include "partials/header.html" %}
+<section class="hero"{% if page.field.hero_image %} style="background-image:url('{{ page.field.hero_image }}')"{% endif %}>
+  <div class="wrap">
+    <h1>{% if page.field.hero_title %}{{ page.field.hero_title }}{% else %}{{ page.title }}{% endif %}</h1>
+    <p>{{ page.field.hero_text }}</p>
+    {% if page.field.hero_button_url %}<a class="btn" href="{{ page.field.hero_button_url }}">{{ page.field.hero_button_text }}</a>{% endif %}
+  </div>
+</section>
+<section class="wrap cols">
+  <div><h2>{{ page.field.col1_title }}</h2><p>{{ page.field.col1_text }}</p></div>
+  <div><h2>{{ page.field.col2_title }}</h2><p>{{ page.field.col2_text }}</p></div>
+  <div><h2>{{ page.field.col3_title }}</h2><p>{{ page.field.col3_text }}</p></div>
+</section>
+<hr class="divider">
+{% if page.field.wide_image %}<img class="wide" src="{{ page.field.wide_image }}" alt="">{% endif %}
+<section class="wrap circles">
+  <figure><img src="{{ page.field.circle1_image }}" alt=""><figcaption>{{ page.field.circle1_title }}</figcaption></figure>
+  <figure><img src="{{ page.field.circle2_image }}" alt=""><figcaption>{{ page.field.circle2_title }}</figcaption></figure>
+  <figure><img src="{{ page.field.circle3_image }}" alt=""><figcaption>{{ page.field.circle3_title }}</figcaption></figure>
+  <figure><img src="{{ page.field.circle4_image }}" alt=""><figcaption>{{ page.field.circle4_title }}</figcaption></figure>
+</section>
+<main class="wrap narrow">{% if page.locked %}{{ lock_form }}{% else %}{{ page.html }}{% endif %}</main>
+{% include "partials/footer.html" %}

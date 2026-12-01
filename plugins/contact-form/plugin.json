@@ -1,0 +1,1 @@
+{ "name": "Contact form (نموذج اتصل بنا)", "description": "Use the shortcode [contact_form] in a paragraph. Messages are saved and an admin can read them at /p/contact-form/messages.", "version": "1.0.0", "adminUrl": "/p/contact-form/messages" }

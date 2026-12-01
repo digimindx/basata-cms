@@ -1,0 +1,9 @@
+.site-header{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+.card{background:#171e28;border-color:rgba(255,255,255,.1)}
+.search input,.comment-form input,.comment-form textarea,.contact-form input,.contact-form textarea,.lock input{background:#0d1117;color:var(--text);border-color:#334}
+.site-footer{border-color:rgba(255,255,255,.12)}
+.meta,.block-image figcaption,.reading-time{color:#9aa4b2}
+blockquote{background:rgba(255,255,255,.05)}
+.notice{background:#14352c}
+.comments li{border-color:#222c38}
+.button{color:#06150f}

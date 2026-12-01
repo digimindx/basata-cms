@@ -32,7 +32,7 @@ Open the address printed in the terminal (`http://localhost:3000/install`), past
 
 ![Install wizard](docs/screenshots/wizard-5-review.png)
 
-See [CHANGELOG.md](CHANGELOG.md) for what is new in 2.1.
+See [CHANGELOG.md](CHANGELOG.md) for what is new in 2.4.
 
 ## Documentation
 
@@ -60,4 +60,4 @@ All content is held in memory (fine for small and medium sites), and only one Ba
 
 ## License
 
-MIT, see [LICENSE](LICENSE). (The license choice is a placeholder until the owner confirms it.)
+MIT, see [LICENSE](LICENSE).

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.5.1
+
+Hardening after an outside code review
+- File serving now resolves links. A symlink placed inside `uploads/`, `admin/` or a theme's `templates/` folder can no longer reach a file outside that folder, so a link cannot expose `data/secret.key`, `data/config.json` or the database. The check resolves the real path of both the folder and the file and refuses anything that lands outside.
+- The request path is decoded once. The router used to decode route parameters a second time after the path was already decoded, which turned `%252e` into a dot and answered 500 for a request such as `DELETE /api/media/%25`. The router now takes the parameter as it arrives.
+- Tests: symlink escape attempts on uploads and on a theme template, and the single-decode rule (literal percent, double-encoded traversal).
+
+## 2.5.0
+
+Security fixes from the code review
+- Uploads are streamed to a temporary file and moved into place, so a large file never sits in memory. The size cap is enforced while reading, cannot be raised above 100 MB, and a refused upload leaves no temporary file behind.
+- Password hashing cost is raised and stored with each hash: scrypt N=32768, r=8, p=1 (about 32 MB and 80 ms). Old hashes still verify and are replaced automatically at the next successful login. The dummy check for a missing account now uses the same cost, so response time no longer hints whether an email exists.
+- Changing a password is rate limited (5 tries per 15 minutes per user and address).
+- New root `SECURITY.md`: private reporting through GitHub Security Advisories, scope, and what to expect. No placeholder address.
+- Deployment docs (Arabic and English) now warn in their own section: never point Nginx or Apache at the application folder, because it holds `data/`, `secret.key` and backups.
+- Tests: hash format and legacy hashes, oversized upload refused with no temp files left, upload cap ceiling, password-change limit, security policy file.
+
+Already fixed in 2.0 and 2.1, verified again here: the crash on a broken cookie, `TRUST_PROXY` and the per-address login limit, Host header links, Secure cookie and HSTS, logout cancelling the token, locked posts in feed and sitemap, API caching headers, the password policy and two-step login.
+
 ## 2.4.0
 
 Page builder: images from the media library

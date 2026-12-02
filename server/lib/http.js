@@ -1,5 +1,6 @@
 // Minimal HTTP toolkit: router, body readers, cookies, static files and security headers.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { parseCookies } from './util.js';
 
@@ -57,6 +58,42 @@ export function readRaw(req, limit) {
   });
 }
 
+/**
+ * Stream a request body to a temporary file instead of holding it in memory, refusing bodies above a limit.
+ * The caller owns the file and must remove it.
+ * @param {import('node:http').IncomingMessage} req The request.
+ * @param {number} limit Maximum bytes.
+ * @param {string} dir Folder for the temporary file.
+ * @returns {Promise<{path:string, size:number}>} The temporary file and its size.
+ */
+export function receiveToFile(req, limit, dir) {
+  return new Promise((resolve, reject) => {
+    const declared = Number(req.headers['content-length'] || 0);
+    if (declared > limit) { req.resume(); reject(new HttpError(413, 'Request body too large')); return; }
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = path.join(dir, '.in-' + crypto.randomBytes(9).toString('hex'));
+    const out = fs.createWriteStream(tmp, { mode: 0o600 });
+    let size = 0;
+    let done = false;
+    /** Stop the upload, remove the part file and answer with an error. */
+    const fail = (e) => {
+      if (done) return;
+      done = true;
+      out.destroy();
+      fs.rm(tmp, { force: true }, () => reject(e));
+      req.destroy();
+    };
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > limit) fail(new HttpError(413, 'Request body too large'));
+    });
+    req.on('error', fail);
+    out.on('error', fail);
+    out.on('finish', () => { if (!done) { done = true; resolve({ path: tmp, size }); } });
+    req.pipe(out);
+  });
+}
+
 /** Routes requests by method and path pattern such as "/api/posts/:id". */
 export class Router {
   /** Create an empty router. */
@@ -79,7 +116,7 @@ export class Router {
   /**
    * Find the handler for a request.
    * @param {string} method HTTP method.
-   * @param {string} pathname Request path.
+   * @param {string} pathname Request path, already percent-decoded.
    * @returns {{handler:Function, params:Record<string,string>}|null} The match or null.
    */
   match(method, pathname) {
@@ -88,7 +125,9 @@ export class Router {
       const m = r.re.exec(pathname);
       if (!m) continue;
       const params = {};
-      r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+      // The path arrives already decoded (CmsApp.handle decodes it once). Decoding again would turn
+      // %252e into %2e and then into a dot, and would throw a URIError on a literal percent.
+      r.keys.forEach((k, i) => { params[k] = m[i + 1]; });
       return { handler: r.handler, params };
     }
     return null;
@@ -166,10 +205,16 @@ export function makeCtx(req, res, url, opt = {}) {
  * @returns {boolean} True when a file was sent, false when not found.
  */
 export function serveFile(ctx, root, rel, opt = {}) {
-  const full = path.resolve(root, '.' + path.sep + rel);
-  if (!full.startsWith(path.resolve(root) + path.sep)) return false;
+  const base = path.resolve(root);
+  const full = path.resolve(base, '.' + path.sep + rel);
+  if (!full.startsWith(base + path.sep)) return false;
+  // Resolve links too: a symlink inside the folder must not reach a file outside it.
+  let realRoot;
+  let real;
+  try { realRoot = fs.realpathSync(base); real = fs.realpathSync(full); } catch { return false; }
+  if (!real.startsWith(realRoot + path.sep)) return false;
   let st;
-  try { st = fs.statSync(full); } catch { return false; }
+  try { st = fs.statSync(real); } catch { return false; }
   if (!st.isFile()) return false;
   const type = mimeFor(full);
   const head = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': opt.cache || 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', ...(opt.extraHeaders || {}) };
@@ -179,11 +224,11 @@ export function serveFile(ctx, root, rel, opt = {}) {
     let end = range[1] === '' || range[2] === '' ? st.size - 1 : Math.min(Number(range[2]), st.size - 1);
     if (start > end || start >= st.size) { ctx.res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); ctx.res.end(); return true; }
     ctx.res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
-    fs.createReadStream(full, { start, end }).pipe(ctx.res);
+    fs.createReadStream(real, { start, end }).pipe(ctx.res);
     return true;
   }
   ctx.res.writeHead(200, { ...head, 'Content-Length': st.size });
-  if (ctx.req.method === 'HEAD') ctx.res.end(); else fs.createReadStream(full).pipe(ctx.res);
+  if (ctx.req.method === 'HEAD') ctx.res.end(); else fs.createReadStream(real).pipe(ctx.res);
   return true;
 }
 

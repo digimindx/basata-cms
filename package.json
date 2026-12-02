@@ -1,6 +1,6 @@
 {
   "name": "basata-cms",
-  "version": "2.4.0",
+  "version": "2.5.1",
   "description": "Basata (بساطة): a small WordPress-style CMS in pure JavaScript. Node.js backend with zero npm dependencies, SQLite or PostgreSQL, a web install wizard, and a React admin panel without a build step.",
   "type": "module",
   "private": true,

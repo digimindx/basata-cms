@@ -106,14 +106,20 @@ export class ThemeManager {
   loadTemplate(id, file) {
     if (!NAME_OK.test(file) || !file.endsWith('.html') || file.includes('..')) throw new TemplateError(`include name not allowed: ${String(file).slice(0, 60)}`);
     for (const t of this.chain(id)) {
-      const full = path.resolve(t.base, 'templates', file);
-      if (!full.startsWith(path.resolve(t.base, 'templates') + path.sep)) continue;
-      let st; try { st = fs.statSync(full); } catch { continue; }
+      const dir = path.resolve(t.base, 'templates');
+      const full = path.resolve(dir, file);
+      if (!full.startsWith(dir + path.sep)) continue;
+      // Resolve links too: a symlink inside a theme folder must not reach a file outside it.
+      let real;
+      let realDir;
+      try { realDir = fs.realpathSync(dir); real = fs.realpathSync(full); } catch { continue; }
+      if (!real.startsWith(realDir + path.sep)) continue;
+      let st; try { st = fs.statSync(real); } catch { continue; }
       if (!st.isFile()) continue;
-      const hit = this.compiled.get(full);
+      const hit = this.compiled.get(real);
       if (hit && hit.mtime === st.mtimeMs) return hit.nodes;
-      const nodes = parse(fs.readFileSync(full, 'utf8'), `${t.id}/templates/${file}`);
-      this.compiled.set(full, { mtime: st.mtimeMs, nodes });
+      const nodes = parse(fs.readFileSync(real, 'utf8'), `${t.id}/templates/${file}`);
+      this.compiled.set(real, { mtime: st.mtimeMs, nodes });
       return nodes;
     }
     throw new TemplateError(`template file not found: ${file}`);

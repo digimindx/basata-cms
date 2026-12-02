@@ -39,7 +39,19 @@ Added in v2.1:
 - Import no longer fails with a server error on a bad item, and does not trust ids from the file.
 - Regression tests for broken cookies (many shapes), malformed paths and path traversal.
 
-Not changed (still open, listed honestly): finding 5 (exposed admin) is an operations matter, see the IP allow-list in [DEPLOYMENT.md](DEPLOYMENT.md). Two-step login is optional, not forced for administrators. No QR code is shown (the key is entered by hand, because a QR generator would need a package). No account lockout across IPs, no email notifications, and no audit export. Paths are still decoded twice in the router (no known hole, tested with traversal strings). Plugins run with full server rights.
+Added in v2.5:
+
+- Uploads are streamed to a temporary file and moved into place. A 100 MB file no longer sits in memory, the cap cannot be set above 100 MB, and a body above the cap is refused before it is read.
+- Password hashing cost is stored with each hash (scrypt N=32768, r=8, p=1, about 32 MB and 80 ms). Older hashes still verify and are replaced at the next successful login. A missing account is checked against a hash of the same cost, so response time does not reveal whether an email exists.
+- Changing a password is rate limited to 5 tries per 15 minutes per user and address.
+- A root `SECURITY.md` with private reporting through GitHub Security Advisories, and a deployment warning: never point a web server at the application folder.
+
+Added in v2.5.1:
+
+- File serving resolves links. A symlink placed inside `uploads/`, `admin/` or a theme's `templates/` folder cannot reach a file outside that folder, so it cannot expose `data/secret.key`, `data/config.json` or the database.
+- The request path is decoded once. The router no longer decodes route parameters a second time, so a double-encoded path stays a literal name and a request such as `DELETE /api/media/%25` is a normal 404 instead of a server error.
+
+Not changed (still open, listed honestly): finding 5 (exposed admin) is an operations matter, see the IP allow-list in [DEPLOYMENT.md](DEPLOYMENT.md). Two-step login is optional, not forced for administrators. No QR code is shown (the key is entered by hand, because a QR generator would need a package). No account lockout across IPs, no email notifications, and no audit export. Plugins run with full server rights.
 
 ## What you must do
 
@@ -51,4 +63,6 @@ Not changed (still open, listed honestly): finding 5 (exposed admin) is an opera
 
 ## Report a problem
 
-Please report security problems privately to the project maintainer (add your contact here before publishing) and not in a public issue.
+Please report security problems privately, not in a public issue.
+
+Use GitHub private vulnerability reporting: open the repository on GitHub, go to the **Security** tab, and click **Report a vulnerability**. That form is private between you and the maintainer. The root [SECURITY.md](../../SECURITY.md) has the details.

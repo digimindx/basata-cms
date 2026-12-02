@@ -86,7 +86,10 @@ test('hooks: actions run in priority order, filters chain, errors are contained'
 });
 test('router matches params and methods', () => {
   const r = new Router(); r.add('GET', '/a/:id', () => 1);
-  assert.equal(r.match('GET', '/a/x%20y').params.id, 'x y');
+  // the path is decoded once in CmsApp.handle, so the router hands the parameter back unchanged
+  assert.equal(r.match('GET', '/a/x%20y').params.id, 'x%20y');
+  assert.equal(r.match('GET', '/a/x y').params.id, 'x y');
+  assert.equal(r.match('GET', '/a/100%').params.id, '100%');
   assert.equal(r.match('POST', '/a/1'), null);
   assert.equal(r.match('GET', '/a/1/2'), null);
 });

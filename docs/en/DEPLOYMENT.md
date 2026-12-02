@@ -39,6 +39,17 @@ In the unit file, set `BASATA_SITE_URL` to your real address. `TRUST_PROXY=1` is
 journalctl -u basata -f
 ```
 
+## 2b) Never put the app folder under a web server root
+
+Do not point Nginx, Apache, or any static host at the Basata folder. It contains `data/` (the database, uploads and `secret.key`), `server/`, `.env` files and backups. A static server pointed at that folder hands them out.
+
+- Serve the site through the Node process, with a reverse proxy in front. The proxy talks to `http://127.0.0.1:3000` and never reads files from disk.
+- Only `/uploads/` and `/theme/` are meant to be public, and Basata serves both itself with the right headers. There is no need for an alias to the folder.
+- Keep the folder outside `/var/www` and readable only by the user that runs the service.
+- Never copy `data/` into a public directory, and do not commit it to git.
+
+If you use shared hosting where a static server must serve files, put nothing but a placeholder page in the document root and run Basata on a small VPS instead.
+
 ## 3) Nginx
 
 ```

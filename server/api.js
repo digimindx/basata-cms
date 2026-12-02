@@ -2,10 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { HttpError, readRaw } from './lib/http.js';
-import { can, hashPassword, verifyPassword, signToken, RateLimiter, ROLES, checkPassword, newTotpSecret, verifyTotp, sealText, openText } from './lib/auth.js';
+import { HttpError, readRaw, receiveToFile } from './lib/http.js';
+import { can, hashPassword, verifyPassword, signToken, RateLimiter, ROLES, checkPassword, newTotpSecret, verifyTotp, sealText, openText, needsRehash, dummyHash } from './lib/auth.js';
 import crypto from 'node:crypto';
-import { saveUpload, deleteUpload } from './lib/media.js';
+import { saveUpload, saveUploadFile, deleteUpload } from './lib/media.js';
 import { slugify, uniqueSlug, isEmail, okString, nowIso } from './lib/util.js';
 import { cleanPostInput, postPath, postView, pushRevision, isPublic } from './content.js';
 import { normalize } from './lib/builder/model.js';
@@ -36,6 +36,7 @@ export class Api {
     this.app = app;
     this.loginLimiter = new RateLimiter(10, 15 * 60 * 1000);
     this.ipLimiter = new RateLimiter(40, 15 * 60 * 1000);
+    this.pwLimiter = new RateLimiter(5, 15 * 60 * 1000);
   }
 
   /** @returns {import('./lib/store.js').Store} The database. */
@@ -105,7 +106,7 @@ export class Api {
       if (!this.ipLimiter.hit(ctx.ip) || !this.loginLimiter.hit(key)) throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
       const u = s.find('users', (x) => x.email === String(b.email || '').trim().toLowerCase());
       // Always run a hash check so response time does not reveal whether the email exists.
-      const ok = verifyPassword(b.password, u ? u.passwordHash : 'scrypt$00$00');
+      const ok = verifyPassword(b.password, u ? u.passwordHash : dummyHash());
       if (!u || !ok) throw new HttpError(401, 'Wrong email or password');
       if (u.mfa?.enabled) {
         // Second step: an authenticator code or one recovery code. Wrong codes count as login attempts.
@@ -120,6 +121,8 @@ export class Api {
         }
       }
       this.loginLimiter.reset(key);
+      // An old hash is replaced with the current cost at the next successful login.
+      if (needsRehash(u.passwordHash)) s.update('users', u.id, { passwordHash: hashPassword(b.password) });
       this.startSession(ctx, u);
       ctx.json({ user: this.userView(u) });
     });
@@ -165,6 +168,8 @@ export class Api {
     });
     this.route(r, 'POST', '/api/auth/password', null, async (ctx) => {
       const b = await ctx.body();
+      // Changing a password checks the current one, so it is a guessing surface too: a few tries per quarter hour.
+      if (!this.pwLimiter.hit('pw|' + ctx.user.id + '|' + ctx.ip)) throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
       if (!verifyPassword(b.current, ctx.user.passwordHash)) throw new HttpError(400, 'Current password is wrong');
       const bad = checkPassword(b.next, ctx.user);
       if (bad) throw new HttpError(400, bad);
@@ -295,11 +300,12 @@ export class Api {
     });
     this.route(r, 'POST', '/api/media/upload', 'upload_files', async (ctx) => {
       this.csrf(ctx);
-      const max = (Number(s.setting('maxUploadMB', 50)) || 50) * 1024 * 1024;
+      // The file is streamed to a temporary file, never held in memory, and the size is capped hard.
+      const max = Math.min(Math.max(Number(s.setting('maxUploadMB', 50)) || 50, 1), 100) * 1024 * 1024;
       const name = decodeURIComponent(String(ctx.req.headers['x-filename'] || ''));
+      const tmp = await receiveToFile(ctx.req, max, app.uploadsDir);
       let info;
-      const buf = await readRaw(ctx.req, max);
-      try { info = saveUpload(buf, name, app.uploadsDir); } catch (e) { throw new HttpError(400, e.message); }
+      try { info = saveUploadFile(tmp.path, name, app.uploadsDir); } catch (e) { fs.rm(tmp.path, { force: true }, () => {}); throw new HttpError(400, e.message); }
       const m = s.insert('media', { ...info, alt: '', uploadedBy: ctx.user.id });
       this.log(ctx, `uploaded ${m.title}`);
       ctx.json({ ...m, url: `/uploads/${m.file}` }, 201);
@@ -419,7 +425,7 @@ export class Api {
         if (['commentsEnabled', 'commentsAutoApprove'].includes(k)) patch[k] = !!v;
         else if (k === 'language') patch[k] = v === 'en' ? 'en' : 'ar';
         else if (k === 'sessionIdleMinutes') patch[k] = Math.min(Math.max(parseInt(v, 10) || 120, 5), 1440);
-        else if (['postsPerPage', 'maxUploadMB'].includes(k)) patch[k] = Math.min(Math.max(parseInt(v, 10) || 10, 1), k === 'maxUploadMB' ? 500 : 50);
+        else if (['postsPerPage', 'maxUploadMB'].includes(k)) patch[k] = Math.min(Math.max(parseInt(v, 10) || 10, 1), k === 'maxUploadMB' ? 100 : 50);
         else patch[k] = String(v ?? '').slice(0, SETTING_KEYS[k] || 200);
       }
       s.setSettings(patch);

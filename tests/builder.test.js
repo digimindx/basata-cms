@@ -97,13 +97,15 @@ test('writer: only generated paths, only built themes, versions kept', () => {
 
 test('api: save needs the password, then the theme renders and previews without publishing', async () => {
   const before = (await admin.get('/api/builder')).json;
-  assert.equal(before.themes.length, 0);
+  // a theme already built with the builder (such as style-01) may be in the folder; ours must not be
+  const builtBefore = before.themes.map((t) => t.slug);
+  assert.ok(!builtBefore.includes('builder-demo'));
   assert.equal((await admin.post('/api/builder/save', { model: DEMO_MODEL })).status, 400);
   assert.equal((await admin.post('/api/builder/save', { model: DEMO_MODEL, password: 'wrong-password-1' })).status, 400);
   const saved = await admin.post('/api/builder/save', { model: DEMO_MODEL, password: 'horse-battery-77' });
   assert.equal(saved.status, 200, saved.text);
   assert.equal(saved.json.slug, 'builder-demo');
-  assert.equal(saved.json.themes.length, 1);
+  assert.equal(saved.json.themes.length, builtBefore.length + 1);
   const list = (await admin.get('/api/themes')).json;
   assert.ok(list.themes.some((t) => t.id === 'builder-demo'));
   assert.equal(list.active, 'classic');

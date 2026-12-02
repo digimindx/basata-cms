@@ -23,15 +23,36 @@ export function can(user, cap) {
   return !!user && (ROLES[user.role] || []).includes(cap);
 }
 
+/** Password hashing cost. N is the CPU/memory cost; 2^15 uses about 32 MB and roughly 80 ms per hash. */
+export const SCRYPT = { N: 1 << 15, r: 8, p: 1, keylen: 64, maxmem: 128 * 1024 * 1024 };
+
+/** A hash of a random password at the current cost, used so a missing account takes the same time as a real one. */
+let dummy = '';
+/** A hash made at the current cost for a made-up password, so a missing account takes as long as a real one. */
+export const dummyHash = () => { if (!dummy) dummy = hashPassword(crypto.randomBytes(16).toString('hex')); return dummy; };
+
+/** Hash with explicit parameters, so old hashes stay verifiable when the cost changes. */
+const scrypt = (password, salt, o) => crypto.scryptSync(String(password), salt, o.keylen, { N: o.N, r: o.r, p: o.p, maxmem: o.maxmem });
+
 /**
  * Hash a password with scrypt and a random salt.
  * @param {string} password The plain password.
- * @returns {string} A string "scrypt$salt$hash" safe to store.
+ * @returns {string} A string "scrypt$N$r$p$salt$hash" safe to store.
  */
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `scrypt$${salt}$${hash}`;
+  const hash = scrypt(password, salt, SCRYPT).toString('hex');
+  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt}$${hash}`;
+}
+
+/**
+ * Does this stored hash use the current cost? Hashes made by an older version should be replaced at the next login.
+ * @param {string} stored The value made by hashPassword.
+ * @returns {boolean} True when the hash should be recomputed.
+ */
+export function needsRehash(stored) {
+  const p = String(stored || '').split('$');
+  return p.length !== 6 || Number(p[1]) !== SCRYPT.N || Number(p[2]) !== SCRYPT.r || Number(p[3]) !== SCRYPT.p;
 }
 
 /**
@@ -41,9 +62,17 @@ export function hashPassword(password) {
  * @returns {boolean} True when it matches.
  */
 export function verifyPassword(password, stored) {
-  const [kind, salt, hash] = String(stored || '').split('$');
-  if (kind !== 'scrypt' || !salt || !hash) return false;
-  const test = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  const p = String(stored || '').split('$');
+  if (p[0] !== 'scrypt') return false;
+  // Old format "scrypt$salt$hash" used the Node defaults; new format carries N, r and p.
+  const legacy = p.length === 3;
+  const salt = legacy ? p[1] : p[4];
+  const hash = legacy ? p[2] : p[5];
+  if (!salt || !hash) return false;
+  const o = legacy ? { N: 16384, r: 8, p: 1, keylen: 64, maxmem: 64 * 1024 * 1024 } : { N: Number(p[1]), r: Number(p[2]), p: Number(p[3]), keylen: 64, maxmem: SCRYPT.maxmem };
+  if (!o.N || !o.r || !o.p) return false;
+  let test;
+  try { test = scrypt(password, salt, o).toString('hex'); } catch { return false; }
   return safeEqual(test, hash);
 }
 

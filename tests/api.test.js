@@ -231,7 +231,8 @@ test('RSS, sitemap, robots, 404, security headers', async () => {
 
 test('themes: switch to child theme, customize colors, reject CSS injection', async () => {
   const list = (await admin.get('/api/themes')).json;
-  assert.deepEqual(list.themes.map((t) => t.id).sort(), ['bootstrap-starter', 'classic', 'landing', 'midnight']);
+  // style-01 is a theme built with the page builder; it may or may not be in the themes folder
+  assert.deepEqual(list.themes.map((t) => t.id).filter((id) => id !== 'style-01').sort(), ['bootstrap-starter', 'classic', 'landing', 'midnight']);
   assert.equal((await admin.post('/api/themes/activate', { id: 'nope' })).status, 404);
   assert.equal((await admin.post('/api/themes/activate', { id: 'midnight' })).status, 200);
   await admin.put('/api/themes/settings', { id: 'midnight', values: { accent: '#ff0000', background: 'red;} body{display:none' } });

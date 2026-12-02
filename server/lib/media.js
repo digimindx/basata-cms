@@ -22,6 +22,32 @@ export const ALLOWED = {
 };
 
 /**
+ * Validate a file that is already on disk (an upload streamed to a temporary file) and move it into place.
+ * Only the first bytes are read for the type check, so a big file is never loaded into memory.
+ * @param {string} tmpPath Temporary file written by the upload.
+ * @param {string} originalName The name sent by the browser (only used for the extension and the title).
+ * @param {string} dir Uploads folder.
+ * @returns {{file:string, mime:string, kind:string, size:number, title:string}} Info to save in the media library.
+ * @throws {Error} With a message when the type is not allowed or the bytes do not match the extension.
+ */
+export function saveUploadFile(tmpPath, originalName, dir) {
+  const ext = path.extname(String(originalName || '')).toLowerCase();
+  const rule = ALLOWED[ext];
+  if (!rule) throw new Error('File type not allowed');
+  const st = fs.statSync(tmpPath);
+  if (!st.size) throw new Error('Empty file');
+  const head = Buffer.alloc(Math.min(16, st.size));
+  const fd = fs.openSync(tmpPath, 'r');
+  try { fs.readSync(fd, head, 0, head.length, 0); } finally { fs.closeSync(fd); }
+  if (!rule.check(head)) throw new Error('File content does not match its type');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = crypto.randomBytes(9).toString('hex') + ext;
+  try { fs.renameSync(tmpPath, path.join(dir, file)); } catch { fs.copyFileSync(tmpPath, path.join(dir, file)); fs.rmSync(tmpPath, { force: true }); }
+  const title = path.basename(String(originalName), ext).replace(/[<>"']/g, '').slice(0, 120) || 'file';
+  return { file, mime: rule.mime, kind: rule.kind, size: st.size, title };
+}
+
+/**
  * Validate an uploaded file and store it under a random name.
  * @param {Buffer} buffer The file bytes.
  * @param {string} originalName The name sent by the browser (only used for the extension and the title).
